@@ -21,14 +21,19 @@ def simulate_retention_offer(frame, random_state=42):
     base_probability = np.clip(0.10 + 0.45 * result["Churn"] + rng.normal(0, 0.08, len(result)), 0.01, 0.99)
     outcome_probability = np.clip(base_probability - result["treatment"] * responsiveness, 0.01, 0.99)
     result["simulated_outcome"] = rng.binomial(1, outcome_probability)
-    result["simulated_effect"] = responsiveness
+    result["simulated_effect"] = base_probability - np.clip(base_probability - responsiveness, 0.01, 0.99)
     return result
 
 
-def fit_t_learner(frame, feature_columns, risk_scores=None, random_state=42):
-    train, test = train_test_split(frame, test_size=0.25, stratify=frame["treatment"], random_state=random_state)
-    control = RandomForestRegressor(n_estimators=250, min_samples_leaf=8, random_state=random_state, n_jobs=-1)
-    treated = RandomForestRegressor(n_estimators=250, min_samples_leaf=8, random_state=random_state + 1, n_jobs=-1)
+def fit_t_learner(frame, feature_columns, risk_scores=None, random_state=42, test_frame=None):
+    if test_frame is None:
+        train, test = train_test_split(frame, test_size=0.25, stratify=frame["treatment"], random_state=random_state)
+    else:
+        train, test = frame, test_frame
+        if train.index.intersection(test.index).size:
+            raise ValueError("Uplift training and evaluation rows overlap")
+    control = RandomForestRegressor(n_estimators=250, min_samples_leaf=8, random_state=random_state, n_jobs=2)
+    treated = RandomForestRegressor(n_estimators=250, min_samples_leaf=8, random_state=random_state + 1, n_jobs=2)
     control.fit(train.loc[train.treatment == 0, feature_columns], train.loc[train.treatment == 0, "simulated_outcome"])
     treated.fit(train.loc[train.treatment == 1, feature_columns], train.loc[train.treatment == 1, "simulated_outcome"])
     test = test.copy()
@@ -51,6 +56,6 @@ def cumulative_gain(frame, score_column, outcome="simulated_outcome", treatment=
             treated_count += 1; treated_outcome += row[outcome]
         else:
             control_count += 1; control_outcome += row[outcome]
-        effect = (treated_outcome / treated_count - control_outcome / control_count) if treated_count and control_count else 0
+        effect = (control_outcome / control_count - treated_outcome / treated_count) if treated_count and control_count else 0
         gains.append(effect * (treated_count + control_count))
     return np.arange(1, len(ordered) + 1) / len(ordered), np.asarray(gains)

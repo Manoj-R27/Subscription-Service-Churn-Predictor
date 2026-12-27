@@ -32,25 +32,21 @@ train.py -> app.py (Streamlit decision-support UI)
 
 ## Evaluation Methodology
 
-Model comparison and XGBoost tuning use `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` on the training partition. Preprocessing is inside each pipeline, so validation folds never fit scaling or category encoders. A stratified 80/20 holdout is untouched until final evaluation. This practical holdout design avoids reporting model-selection performance as final performance.
+Model comparison and XGBoost tuning use `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` on the training partition. Preprocessing is inside each pipeline, so validation folds never fit scaling or category encoders. A stratified 60/20/20 split separates training, calibration/threshold selection, and final evaluation. Five-fold training CV handles preprocessing and model tuning; calibration choice and decision threshold use validation only. Test results evaluate the fixed policy. This public-data benchmark is retrospective, not an independent prospective cohort.
 
-### Actual Fresh Results
+### Reproducible results
 
-| Model | CV ROC-AUC | CV PR-AUC | CV F1 | CV Brier |
-|---|---:|---:|---:|---:|
-| Logistic Regression | 0.846 +/- 0.005 | 0.659 +/- 0.012 | 0.632 +/- 0.008 | 0.165 +/- 0.004 |
-| Random Forest | 0.845 +/- 0.006 | 0.655 +/- 0.018 | 0.633 +/- 0.007 | 0.153 +/- 0.003 |
-| XGBoost | 0.847 +/- 0.005 | 0.662 +/- 0.009 | 0.585 +/- 0.016 | 0.135 +/- 0.001 |
+See generated `artifacts/metadata.json`, `artifacts/model_comparison.csv`, and `artifacts/subgroup_metrics.csv`. The v3 training run selects calibration and action threshold using validation labels, reports test metrics at the frozen threshold, and estimates conditional 95% stratified bootstrap intervals. Earlier notebook and v2 evaluation figures are historical, not v3 evidence.
 
-The calibrated XGBoost model scored ROC-AUC `0.837`, PR-AUC `0.652`, and Brier score `0.141` on the untouched test set. At the selected threshold `0.07`, recall was `0.989`, precision `0.338`, and expected net benefit `77,910`. At the default `0.50`, recall was `0.505`, precision `0.643`, and expected net benefit `43,512`. These values are generated in `artifacts/metadata.json` and `artifacts/model_comparison.csv`.
+**v3 benchmark (7,032 cleaned rows):** 4,218 train / 1,407 validation / 1,407 test. Isotonic calibration was selected on validation. Fixed threshold 0.09 on test: ROC-AUC 0.834 (95% bootstrap interval 0.810–0.854), average precision 0.642, Brier 0.140, recall 0.965, precision 0.376. Modeled net benefit was 77,546 versus 41,916 at the 0.50 rule under the documented assumptions; these are hypothetical currency units, not revenue realized. Higher recall comes with more contacts and lower precision.
 
 ## Probability Calibration
 
-Sigmoid and isotonic calibration are evaluated on the untouched test set and both metrics are retained in metadata; sigmoid is the configured final method. The calibration curve is saved as `artifacts/calibration_curve.png`. Probabilities shown in Streamlit come from the calibrated model.
+Sigmoid and isotonic calibration are compared by Brier score on validation only; the winning method is evaluated on test. The calibration curve is saved as `artifacts/calibration_curve.png`. Probabilities shown in Streamlit come from the calibrated model.
 
 ## Business Threshold Optimization
 
-The decision rule maximizes expected net benefit, not raw revenue. Centralized assumptions are monthly revenue `70`, retention effect `30%`, intervention cost `12`, contact cost `2`, and 12-month customer lifetime. They are assumptions, not observed causal effects. Full threshold results are in `artifacts/threshold_analysis.csv`; the plot is `artifacts/threshold_optimization.png`.
+The decision rule maximizes expected net benefit, not raw revenue. Centralized assumptions are monthly revenue `70`, retention effect `30%`, intervention cost `12`, contact cost `2`, and 12-month customer lifetime. They are assumptions, not observed causal effects. Validation threshold results are in `artifacts/threshold_analysis.csv`; the plot is `artifacts/threshold_optimization.png`.
 
 ## Segmentation
 
@@ -70,14 +66,14 @@ The dataset has no historical retention treatment. `src/uplift.py` therefore cre
 
 ## Streamlit Application
 
-Run `streamlit run app.py` to open six tabs: Customer Risk, Business Decision, Customer Segments, Survival Analysis, Uplift, and Model Evidence. The app displays assumptions, calibrated probability, SHAP drivers, individual survival horizons, segment profiles, threshold net benefit, and the simulated-data warning.
+Run `streamlit run app.py` to open seven tabs: Customer Risk, Business Decision, Campaign Planner, Customer Segments, Survival Analysis, Uplift, and Model Evidence. The budget planner ranks a sample by predicted net value without labels and downloads a contact plan. Evidence includes subgroup rates and uncertainty. The app displays assumptions, calibrated probability, SHAP drivers, individual survival horizons, segment profiles, threshold net benefit, and the simulated-data warning.
 
 ## Reproducibility
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python train.py
-pytest -q
+python train.py  # or --data /path/to/Telco-Customer-Churn.csv
+python -m pytest -q
 streamlit run app.py
 ```
 
@@ -86,3 +82,7 @@ Generated artifacts are traceable through `metadata.json`, which records dataset
 ## Limitations
 
 The IBM Telco dataset is observational. Business calculations depend on configurable assumptions. Retention treatment and outcomes are simulated, so uplift results do not establish real causal effectiveness. Survival estimates have the usual proportional-hazards and censoring assumptions. Nothing here claims deployment in a real telecom retention campaign; production use would require prospective experiments, real intervention outcomes, monitoring, and governance.
+
+## Model card and verification
+
+Read [MODEL_CARD.md](MODEL_CARD.md) for intended use, limitations and evaluation boundaries. Unit tests and Python syntax checks passed locally. A ready-to-enable GitHub Actions workflow template is at `scripts/ci-workflow.yml`; copy it to `.github/workflows/ci.yml` when workflow permissions are available. The historical notebook is retained for provenance; the v3 CLI and generated artifacts are the canonical workflow.

@@ -6,9 +6,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from src.data import BASE_CATEGORICAL_COLUMNS, customer_row, load_data
+from src.data import BASE_CATEGORICAL_COLUMNS, FEATURE_COLUMNS, customer_row, load_data, prepare_scoring_batch
 from src.evaluate import BUSINESS_PARAMS
-from src.segment import fit_segmentation
+from src.policy import budget_plan
 from src.survival import cox_row, survival_estimate
 
 ROOT = Path(__file__).parent
@@ -29,7 +29,9 @@ def load_artifacts():
 
 
 @st.cache_data
-def get_data(): return load_data()
+def get_data():
+    local = ROOT / "data" / "telco.csv"
+    return load_data(str(local)) if local.exists() else load_data()
 
 
 def customer_inputs(frame):
@@ -41,7 +43,7 @@ def customer_inputs(frame):
     for index, column in enumerate(input_columns):
         default = defaults[column]; container = columns[index % 3]
         if column == "SeniorCitizen": values[column] = 1 if container.selectbox(labels[column], ["No", "Yes"], index=default, help="Stored as 0 for No and 1 for Yes.") == "Yes" else 0
-        elif isinstance(default, (int, float)): values[column] = container.number_input(labels[column], value=default)
+        elif isinstance(default, (int, float)): values[column] = container.number_input(labels[column], min_value=type(default)(0), max_value=100 if column == "tenure" else None, value=default)
         else:
             options = sorted(frame[column].dropna().unique()); values[column] = container.selectbox(labels[column], options, index=options.index(default))
     return values
@@ -65,7 +67,7 @@ metadata = json.loads((ARTIFACTS / "metadata.json").read_text(encoding="utf-8"))
 selected_threshold = float(metadata["business"]["optimized"]["threshold"])
 st.title("Telco Churn Intelligence")
 st.caption("A calibrated, explainable retention decision-support system")
-risk_tab, business_tab, segment_tab, survival_tab, uplift_tab, evidence_tab = st.tabs(["Customer Risk", "Business Decision", "Customer Segments", "Survival Analysis", "Uplift", "Model Evidence"])
+risk_tab, business_tab, campaign_tab, segment_tab, survival_tab, uplift_tab, evidence_tab = st.tabs(["Customer Risk", "Business Decision", "Campaign Planner", "Customer Segments", "Survival Analysis", "Uplift", "Model Evidence"])
 
 with risk_tab:
     st.subheader("Score a customer")
@@ -77,19 +79,22 @@ with risk_tab:
         decision = "Prioritize retention outreach" if probability >= selected_threshold else "Monitor customer"
         st.markdown(f'<div class="risk-note"><strong>{risk_label}</strong> | {decision} | Business operating threshold: {selected_threshold:.0%}</div>', unsafe_allow_html=True)
         cox_features = cox_row(row).reindex(columns=artifacts["cox"].params_.index, fill_value=0)
-        estimate = survival_estimate(artifacts["cox"], cox_features.iloc[0].to_dict())
-        st.write("Estimated probability this customer remains active")
+        estimate = survival_estimate(artifacts["cox"], cox_features.iloc[0].to_dict(), current_tenure=values["tenure"])
+        st.write("Illustrative conditional survival beyond current tenure")
+        st.caption("Cross-sectional observational data: not a validated prospective churn forecast.")
         survival_columns = st.columns(3)
-        for container, horizon in zip(survival_columns, ["6", "12", "24"]): container.metric(f"After {horizon} months", f"{estimate['survival_probability'][horizon]:.1%}")
+        for container, horizon in zip(survival_columns, ["6", "12", "24"]):
+            survival = estimate["survival_probability"][horizon]
+            container.metric(f"In {horizon} more months", f"{survival:.1%}" if survival is not None else "Not estimable")
         if estimate["median_months"] is not None: st.metric("Median predicted survival", f"{estimate['median_months']:.0f} months")
-        else: st.info("Median survival time was not reached within the observed follow-up.")
+        else: st.caption("No median remaining lifetime extrapolated outside observed follow-up.")
         transformed = artifacts["xgb"].named_steps["preprocessor"].transform(row); names = artifacts["xgb"].named_steps["preprocessor"].get_feature_names_out().tolist()
         explain = __import__("src.explain", fromlist=["local_explanation"]).local_explanation(artifacts["xgb"].named_steps["model"], transformed, names)
         explain_frame = pd.DataFrame(explain)
         explain_frame["feature"] = explain_frame["feature"].map(display_feature_name)
         explain_frame["direction"] = explain_frame["shap_value"].map(lambda value: "Toward churn" if value > 0 else "Away from churn")
         explain_frame = explain_frame.rename(columns={"feature": "Driver", "shap_value": "Contribution", "direction": "Effect"})
-        st.caption("Positive contribution increases predicted churn; negative contribution lowers it.")
+        st.caption("SHAP explains the base XGBoost model in log-odds, not the calibrated probability. Contributions are associative, not causal.")
         st.dataframe(explain_frame, use_container_width=True, hide_index=True)
 
 with business_tab:
@@ -97,15 +102,46 @@ with business_tab:
     st.write("Business assumptions, not observed causal effects")
     assumption_labels = {"monthly_revenue": "Monthly revenue", "retention_effect": "Expected retention effect", "intervention_cost": "Intervention cost", "contact_cost": "Contact cost", "customer_lifetime_months": "Customer lifetime (months)", "false_positive_cost": "False-positive opportunity cost"}
     st.dataframe(pd.DataFrame({"Assumption": [assumption_labels[key] for key in BUSINESS_PARAMS], "Value": list(BUSINESS_PARAMS.values())}), use_container_width=True, hide_index=True)
-    table = pd.read_csv(ARTIFACTS / "threshold_analysis.csv"); selected = table.loc[table.net_benefit.idxmax()]
-    st.metric("Selected threshold", f"{selected.threshold:.2f}"); st.metric("Expected net benefit", f"{selected.net_benefit:,.0f}")
+    table = pd.read_csv(ARTIFACTS / "threshold_analysis.csv"); selected = pd.Series(metadata["business"]["validation_selected"])
+    st.caption("Threshold selected on validation data. Final evaluation uses the fixed threshold on test data.")
+    st.metric("Selected threshold", f"{selected.threshold:.2f}"); st.metric("Modeled net benefit on test", f"{metadata['business']['optimized']['net_benefit']:,.0f}")
     threshold_view = table[table.threshold.isin([.5, selected.threshold])].rename(columns=display_column_name)
     st.dataframe(threshold_view, use_container_width=True, hide_index=True)
-    st.image(str(ARTIFACTS / "threshold_optimization.png"), caption="Expected net benefit by threshold")
+    st.image(str(ARTIFACTS / "threshold_optimization.png"), caption="Validation net benefit by threshold")
+    st.dataframe(pd.DataFrame([metadata["business"]["at_0.5"], metadata["business"]["optimized"]]).rename(columns=display_column_name), hide_index=True)
+
+with campaign_tab:
+    st.subheader("Budget-constrained campaign planner")
+    st.caption("Public demo or your own unlabeled CSV. Modeled benefits depend on assumptions, not observed intervention effects.")
+    budget = st.number_input("Campaign budget (currency units)", min_value=0.0, value=1400.0, step=100.0)
+    effect = st.slider("Assumed retention success", 0.0, 1.0, BUSINESS_PARAMS["retention_effect"])
+    upload = st.file_uploader("Optional customer CSV (no churn label needed)", type=["csv"])
+    sample = frame.sample(n=min(500, len(frame)), random_state=42)
+    features = sample[FEATURE_COLUMNS]
+    try:
+        if upload is not None:
+            if upload.size > 10_000_000:
+                raise ValueError("CSV must be no larger than 10 MB")
+            sample = pd.read_csv(upload)
+            features = prepare_scoring_batch(sample)
+            st.info("Uploaded rows are scored in this session; the outcome column is not used.")
+    except (ValueError, TypeError, pd.errors.ParserError) as exc:
+        st.warning(f"Cannot score uploaded CSV: {exc}. Showing the public demo data instead.")
+        sample = frame.sample(n=min(500, len(frame)), random_state=42)
+        features = sample[FEATURE_COLUMNS]
+    probabilities = artifacts["model"].predict_proba(features)[:, 1]
+    plan = budget_plan(probabilities, budget, {"retention_effect": effect})
+    chosen = plan[plan.selected]
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Contacts", len(chosen))
+    col2.metric("Modeled spend", f"{len(chosen)*(BUSINESS_PARAMS['intervention_cost']+BUSINESS_PARAMS['contact_cost']):,.0f}")
+    col3.metric("Modeled net benefit", f"{chosen.modeled_net_benefit.sum():,.0f}")
+    st.dataframe(plan.head(100), hide_index=True)
+    st.download_button("Download campaign plan CSV", plan.to_csv(index=False), "campaign_plan.csv", "text/csv")
 
 with segment_tab:
     st.subheader("Customer segments")
-    _, profiles, _ = fit_segmentation(frame); profile_view = profiles.rename(columns=display_column_name); st.dataframe(profile_view, use_container_width=True, hide_index=True); st.bar_chart(profiles.set_index("name")[["customers", "churn_rate"]]); st.image(str(ARTIFACTS / "segment_selection.png"), caption="Elbow and silhouette diagnostics")
+    profiles = pd.read_csv(ARTIFACTS / "segment_profiles.csv"); profile_view = profiles.rename(columns=display_column_name); st.dataframe(profile_view, use_container_width=True, hide_index=True); st.bar_chart(profiles.set_index("name")[["customers", "churn_rate"]]); st.image(str(ARTIFACTS / "segment_selection.png"), caption="Elbow and silhouette diagnostics")
 
 with survival_tab:
     st.subheader("When might churn happen?")
@@ -126,3 +162,8 @@ with uplift_tab:
 with evidence_tab:
     st.subheader("Model evidence")
     evidence_view = pd.DataFrame(metadata["cv"]["models"]).rename(columns=display_column_name); st.dataframe(evidence_view, use_container_width=True, hide_index=True); st.write("Final holdout metrics"); st.dataframe(pd.DataFrame([metadata["evaluation"]["selected_model_test_metrics"]]).rename(columns=display_column_name), use_container_width=True, hide_index=True); st.image(str(ARTIFACTS / "calibration_curve.png"), caption="Calibration curve"); st.image(str(ARTIFACTS / "shap_summary.png"), caption="Global SHAP importance")
+
+    st.subheader("Holdout uncertainty and subgroup diagnostics")
+    st.caption("95% stratified bootstrap intervals conditional on the fitted model; subgroup metrics are diagnostic, not a fairness certification.")
+    st.dataframe(pd.DataFrame(metadata["evaluation"]["bootstrap_95"]).T)
+    st.dataframe(pd.read_csv(ARTIFACTS / "subgroup_metrics.csv"), hide_index=True)

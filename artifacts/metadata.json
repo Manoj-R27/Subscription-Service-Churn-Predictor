@@ -5,64 +5,64 @@
     "source": "IBM public repository"
   },
   "feature_version": "telco-v2-average-total-charges",
-  "model_version": "xgb-calibrated-v2",
+  "model_version": "xgb-calibrated-v3",
   "random_state": 42,
-  "training_timestamp_utc": "2026-09-02T18:44:31.273278+00:00",
-  "python_version": "3.13.7",
-  "evaluation_protocol": "80/20 stratified holdout; model comparison and tuning use StratifiedKFold(5) only on training data; final metrics use untouched test data",
+  "training_timestamp_utc": "2026-12-27T07:06:40.800944+00:00",
+  "python_version": "3.12.16",
+  "evaluation_protocol": "60/20/20 stratified split; five-fold search and calibration on train; method and threshold selected on validation only; final fixed policy evaluated on test. Retrospective benchmark, not a new prospective cohort.",
   "cv": {
     "protocol": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
     "models": [
       {
         "model": "Logistic Regression",
-        "roc_auc_mean": 0.8457651412699313,
-        "roc_auc_std": 0.005420313970859037,
-        "average_precision_mean": 0.6585701183019121,
-        "average_precision_std": 0.012440005822788057,
-        "accuracy_mean": 0.7518222222222223,
-        "accuracy_std": 0.005633059384090626,
-        "recall_mean": 0.802675585284281,
-        "recall_std": 0.015687009230178683,
-        "precision_mean": 0.5215611001153094,
-        "precision_std": 0.007081162428652412,
-        "f1_mean": 0.6322219812160739,
-        "f1_std": 0.00823219001265876,
-        "brier_mean": 0.16513395355360533,
-        "brier_std": 0.0037898401306796685
+        "roc_auc_mean": 0.848876666743182,
+        "roc_auc_std": 0.010959856858385113,
+        "average_precision_mean": 0.6613043831197257,
+        "average_precision_std": 0.020416788316283206,
+        "accuracy_mean": 0.7510678967577992,
+        "accuracy_std": 0.010680214302193888,
+        "recall_mean": 0.8019325396825397,
+        "recall_std": 0.031291771276319165,
+        "precision_mean": 0.5207073779255698,
+        "precision_std": 0.01343458529919104,
+        "f1_mean": 0.6312006585926967,
+        "f1_std": 0.016096219462850073,
+        "brier_mean": 0.1639094450303505,
+        "brier_std": 0.003416095301821236
       },
       {
         "model": "Random Forest",
-        "roc_auc_mean": 0.844520475839562,
-        "roc_auc_std": 0.0061633107108652885,
-        "average_precision_mean": 0.654528134896489,
-        "average_precision_std": 0.01822486451119124,
-        "accuracy_mean": 0.7701333333333333,
-        "accuracy_std": 0.003999012223716257,
-        "recall_mean": 0.7451505016722407,
-        "recall_std": 0.0179981592602993,
-        "precision_mean": 0.5499724616537905,
-        "precision_std": 0.006338894729946537,
-        "f1_mean": 0.6327166042697949,
-        "f1_std": 0.00658755630827078,
-        "brier_mean": 0.1531599931889725,
-        "brier_std": 0.0029763987742614175
+        "roc_auc_mean": 0.8459914699548848,
+        "roc_auc_std": 0.01031582974651731,
+        "average_precision_mean": 0.6626384581723653,
+        "average_precision_std": 0.016344202448661495,
+        "accuracy_mean": 0.7871020334733208,
+        "accuracy_std": 0.0046935717046797205,
+        "recall_mean": 0.6770277777777778,
+        "recall_std": 0.051733353082065246,
+        "precision_mean": 0.586705897880966,
+        "precision_std": 0.010498045835684268,
+        "f1_mean": 0.62740569248523,
+        "f1_std": 0.02083706360112654,
+        "brier_mean": 0.14305189314445502,
+        "brier_std": 0.0018496215294368182
       },
       {
         "model": "XGBoost",
-        "roc_auc_mean": 0.8474608663260099,
-        "roc_auc_std": 0.004755857111873425,
-        "average_precision_mean": 0.6615458084844911,
-        "average_precision_std": 0.009091820248112791,
-        "accuracy_mean": 0.8007111111111112,
-        "accuracy_std": 0.004332820482472508,
-        "recall_mean": 0.5297658862876254,
-        "recall_std": 0.02435737987429179,
-        "precision_mean": 0.6545167116035457,
-        "precision_std": 0.006950856227580857,
-        "f1_mean": 0.5852976630084873,
-        "f1_std": 0.01576420471878833,
-        "brier_mean": 0.13466569483280183,
-        "brier_std": 0.0012202989525824648
+        "roc_auc_mean": 0.8454072476470481,
+        "roc_auc_std": 0.009726820904019747,
+        "average_precision_mean": 0.6681718101653578,
+        "average_precision_std": 0.012816378382608818,
+        "accuracy_mean": 0.8060683746268404,
+        "accuracy_std": 0.0047500190200415035,
+        "recall_mean": 0.537876984126984,
+        "recall_std": 0.046161873064438495,
+        "precision_mean": 0.6706884739584317,
+        "precision_std": 0.026900624668238313,
+        "f1_mean": 0.5947611721907942,
+        "f1_std": 0.022844820290232735,
+        "brier_mean": 0.13509958684444429,
+        "brier_std": 0.0032368192017417216
       }
     ]
   },
@@ -113,105 +113,124 @@
     "model__learning_rate": 0.05,
     "model__colsample_bytree": 0.7
   },
+  "split_counts": {
+    "train": 4218,
+    "validation": 1407,
+    "test": 1407
+  },
   "evaluation": {
     "selected_model_test_metrics": {
-      "roc_auc": 0.8370951126204245,
-      "average_precision": 0.6523056682551958,
-      "accuracy": 0.48187633262260127,
-      "precision": 0.3378995433789954,
-      "recall": 0.9893048128342246,
-      "f1": 0.5037440435670524,
-      "brier_score": 0.14101296182739984,
+      "roc_auc": 0.8339502306246795,
+      "average_precision": 0.6417503158704028,
+      "accuracy": 0.5657427149964463,
+      "precision": 0.37643378519290926,
+      "recall": 0.9652406417112299,
+      "f1": 0.5416354088522131,
+      "brier_score": 0.14015821917434942,
       "confusion_matrix": [
         [
-          308,
-          725
+          435,
+          598
         ],
         [
-          4,
-          370
+          13,
+          361
         ]
       ]
     },
-    "calibration": {
+    "bootstrap_95": {
+      "roc_auc": {
+        "lower": 0.8103643598159144,
+        "upper": 0.8544968900611374
+      },
+      "average_precision": {
+        "lower": 0.5966619282543835,
+        "upper": 0.683324826192499
+      },
+      "brier_score": {
+        "lower": 0.13222317491677002,
+        "upper": 0.14949078303000723
+      }
+    },
+    "validation_calibration": {
       "sigmoid": {
-        "roc_auc": 0.8370951126204245,
-        "average_precision": 0.6523056682551958,
-        "accuracy": 0.7938877043354655,
-        "precision": 0.6428571428571429,
-        "recall": 0.5053475935828877,
-        "f1": 0.5658682634730539,
-        "brier_score": 0.14101296182739984,
+        "roc_auc": 0.8359199879899157,
+        "average_precision": 0.648919314310899,
+        "accuracy": 0.8009950248756219,
+        "precision": 0.6865079365079365,
+        "recall": 0.4625668449197861,
+        "f1": 0.5527156549520766,
+        "brier_score": 0.1402352634183397,
         "confusion_matrix": [
           [
-            928,
-            105
+            954,
+            79
           ],
           [
-            185,
-            189
+            201,
+            173
           ]
         ]
       },
       "isotonic": {
-        "roc_auc": 0.8364751955521273,
-        "average_precision": 0.6509430915181624,
-        "accuracy": 0.7938877043354655,
-        "precision": 0.6409395973154363,
-        "recall": 0.5106951871657754,
-        "f1": 0.5684523809523809,
-        "brier_score": 0.13943112492176166,
+        "roc_auc": 0.8343449586117999,
+        "average_precision": 0.6493389952263063,
+        "accuracy": 0.798862828713575,
+        "precision": 0.6857142857142857,
+        "recall": 0.44919786096256686,
+        "f1": 0.5428109854604201,
+        "brier_score": 0.13852944304184917,
         "confusion_matrix": [
           [
-            926,
-            107
+            956,
+            77
           ],
           [
-            183,
-            191
+            206,
+            168
           ]
         ]
       }
     }
   },
   "calibration": {
-    "method": "sigmoid",
+    "method": "isotonic",
     "metrics": {
       "sigmoid": {
-        "roc_auc": 0.8370951126204245,
-        "average_precision": 0.6523056682551958,
-        "accuracy": 0.7938877043354655,
-        "precision": 0.6428571428571429,
-        "recall": 0.5053475935828877,
-        "f1": 0.5658682634730539,
-        "brier_score": 0.14101296182739984,
+        "roc_auc": 0.8359199879899157,
+        "average_precision": 0.648919314310899,
+        "accuracy": 0.8009950248756219,
+        "precision": 0.6865079365079365,
+        "recall": 0.4625668449197861,
+        "f1": 0.5527156549520766,
+        "brier_score": 0.1402352634183397,
         "confusion_matrix": [
           [
-            928,
-            105
+            954,
+            79
           ],
           [
-            185,
-            189
+            201,
+            173
           ]
         ]
       },
       "isotonic": {
-        "roc_auc": 0.8364751955521273,
-        "average_precision": 0.6509430915181624,
-        "accuracy": 0.7938877043354655,
-        "precision": 0.6409395973154363,
-        "recall": 0.5106951871657754,
-        "f1": 0.5684523809523809,
-        "brier_score": 0.13943112492176166,
+        "roc_auc": 0.8343449586117999,
+        "average_precision": 0.6493389952263063,
+        "accuracy": 0.798862828713575,
+        "precision": 0.6857142857142857,
+        "recall": 0.44919786096256686,
+        "f1": 0.5428109854604201,
+        "brier_score": 0.13852944304184917,
         "confusion_matrix": [
           [
-            926,
-            107
+            956,
+            77
           ],
           [
-            183,
-            191
+            206,
+            168
           ]
         ]
       }
@@ -228,29 +247,42 @@
     },
     "at_0.5": {
       "threshold": 0.5,
-      "precision": 0.6428571428571429,
-      "recall": 0.5053475935828877,
-      "f1": 0.5658682634730539,
-      "number_targeted": 294,
-      "true_positives": 189,
-      "false_positives": 105,
-      "expected_revenue_saved": 47628.0,
-      "intervention_cost": 3528.0,
-      "contact_cost": 588.0,
-      "net_benefit": 43512.0
+      "precision": 0.6453900709219859,
+      "recall": 0.48663101604278075,
+      "f1": 0.5548780487804879,
+      "number_targeted": 282,
+      "true_positives": 182,
+      "false_positives": 100,
+      "expected_revenue_saved": 45864.0,
+      "intervention_cost": 3384.0,
+      "contact_cost": 564.0,
+      "net_benefit": 41916.0
     },
     "optimized": {
-      "threshold": 0.07,
-      "precision": 0.3378995433789954,
-      "recall": 0.9893048128342246,
-      "f1": 0.5037440435670524,
-      "number_targeted": 1095.0,
-      "true_positives": 370.0,
-      "false_positives": 725.0,
-      "expected_revenue_saved": 93240.0,
-      "intervention_cost": 13140.0,
-      "contact_cost": 2190.0,
-      "net_benefit": 77910.0
+      "threshold": 0.09,
+      "precision": 0.37643378519290926,
+      "recall": 0.9652406417112299,
+      "f1": 0.5416354088522131,
+      "number_targeted": 959,
+      "true_positives": 361,
+      "false_positives": 598,
+      "expected_revenue_saved": 90972.0,
+      "intervention_cost": 11508.0,
+      "contact_cost": 1918.0,
+      "net_benefit": 77546.0
+    },
+    "validation_selected": {
+      "threshold": 0.09,
+      "precision": 0.3670756646216769,
+      "recall": 0.9598930481283422,
+      "f1": 0.5310650887573964,
+      "number_targeted": 978.0,
+      "true_positives": 359.0,
+      "false_positives": 619.0,
+      "expected_revenue_saved": 90468.0,
+      "intervention_cost": 11736.0,
+      "contact_cost": 1956.0,
+      "net_benefit": 76776.0
     }
   },
   "segments": {
@@ -275,27 +307,27 @@
       },
       {
         "k": 4,
-        "inertia": 13022.242105556776,
+        "inertia": 13022.242105556772,
         "silhouette": 0.4552933804195196
       },
       {
         "k": 5,
-        "inertia": 11006.511049508745,
+        "inertia": 11006.51104950874,
         "silhouette": 0.4173510462764316
       },
       {
         "k": 6,
-        "inertia": 9001.124159097419,
+        "inertia": 9001.124159097399,
         "silhouette": 0.45003654220888567
       },
       {
         "k": 7,
-        "inertia": 7591.23486963093,
+        "inertia": 7591.234869630938,
         "silhouette": 0.4499661218990651
       },
       {
         "k": 8,
-        "inertia": 6215.754675926638,
+        "inertia": 6215.754675926637,
         "silhouette": 0.46390889804969376
       }
     ],
@@ -393,42 +425,42 @@
       {
         "segment_id": 0,
         "actual_churn_rate": 0.49182561307901906,
-        "predicted_risk": 0.4830295681651681
+        "predicted_risk": 0.4828855264706065
       },
       {
         "segment_id": 1,
         "actual_churn_rate": 0.014056224899598393,
-        "predicted_risk": 0.06647918100072205
+        "predicted_risk": 0.015315486888735961
       },
       {
         "segment_id": 2,
         "actual_churn_rate": 0.110337972166998,
-        "predicted_risk": 0.11499517841261636
+        "predicted_risk": 0.11403818408707267
       },
       {
         "segment_id": 3,
         "actual_churn_rate": 0.06257242178447277,
-        "predicted_risk": 0.0839929082563795
+        "predicted_risk": 0.06357829523505373
       },
       {
         "segment_id": 4,
         "actual_churn_rate": 0.36682027649769583,
-        "predicted_risk": 0.3457482252581889
+        "predicted_risk": 0.3621630919103249
       },
       {
         "segment_id": 5,
         "actual_churn_rate": 0.5737931034482758,
-        "predicted_risk": 0.5489973008371023
+        "predicted_risk": 0.558863943132604
       },
       {
         "segment_id": 6,
         "actual_churn_rate": 0.1506849315068493,
-        "predicted_risk": 0.1593014513787506
+        "predicted_risk": 0.16491922901356465
       },
       {
         "segment_id": 7,
         "actual_churn_rate": 0.18893129770992367,
-        "predicted_risk": 0.17032088965587594
+        "predicted_risk": 0.20269121359500553
       }
     ]
   },
@@ -437,6 +469,7 @@
     "event": "Churn",
     "excluded_predictors": [
       "tenure",
+      "TotalCharges",
       "TenureGroup",
       "AverageCharges",
       "IsMonthToMonth",
@@ -445,235 +478,347 @@
     "hazard_ratios": [
       {
         "feature": "SeniorCitizen",
-        "hazard_ratio": 1.0477142272861102,
-        "lower_95": 0.951593132183174,
-        "upper_95": 1.1535445821675303,
-        "p_value": 0.34243728692619074
+        "hazard_ratio": 1.034916941723636,
+        "lower_95": 0.9144014818282021,
+        "upper_95": 1.1713159892580238,
+        "p_value": 0.5869006121403118
       },
       {
         "feature": "MonthlyCharges",
-        "hazard_ratio": 1.002897924713336,
-        "lower_95": 1.0006644981034354,
-        "upper_95": 1.005136336205214,
-        "p_value": 0.010960839666994605
+        "hazard_ratio": 0.9997972136132647,
+        "lower_95": 0.9968582799496296,
+        "upper_95": 1.0027448118295779,
+        "p_value": 0.8925921610661457
       },
       {
-        "feature": "TotalCharges",
-        "hazard_ratio": 0.9996244300989439,
-        "lower_95": 0.999598320221708,
-        "upper_95": 0.9996505406581794,
-        "p_value": 8.472028976866685e-175
+        "feature": "gender_Female",
+        "hazard_ratio": 1.039499780560125,
+        "lower_95": 0.8989083488717018,
+        "upper_95": 1.2020800509204888,
+        "p_value": 0.6013136898523148
       },
       {
         "feature": "gender_Male",
-        "hazard_ratio": 0.9662202138630389,
-        "lower_95": 0.8942871351784165,
-        "upper_95": 1.0439393176457588,
-        "p_value": 0.3839910986900067
+        "hazard_ratio": 0.9620011650807268,
+        "lower_95": 0.8318913530211679,
+        "upper_95": 1.1124604652467485,
+        "p_value": 0.6013136898523147
+      },
+      {
+        "feature": "Partner_No",
+        "hazard_ratio": 1.2749466025636111,
+        "lower_95": 1.0998654626852837,
+        "upper_95": 1.4778978834555998,
+        "p_value": 0.0012687469738683463
       },
       {
         "feature": "Partner_Yes",
-        "hazard_ratio": 0.7333266453556904,
-        "lower_95": 0.6739126913329467,
-        "upper_95": 0.7979786932413565,
-        "p_value": 6.246065418190895e-13
+        "hazard_ratio": 0.7843465741931782,
+        "lower_95": 0.6766367359981694,
+        "upper_95": 0.9092021105549895,
+        "p_value": 0.0012687469738683463
+      },
+      {
+        "feature": "Dependents_No",
+        "hazard_ratio": 1.1052959891777914,
+        "lower_95": 0.9376074923799943,
+        "upper_95": 1.3029751080502128,
+        "p_value": 0.2330467154922169
       },
       {
         "feature": "Dependents_Yes",
-        "hazard_ratio": 0.857398796351416,
-        "lower_95": 0.775535096655725,
-        "upper_95": 0.9479038397551678,
-        "p_value": 0.002656404954386497
+        "hazard_ratio": 0.9047350300654584,
+        "lower_95": 0.767474369864526,
+        "upper_95": 1.0665443782468398,
+        "p_value": 0.23304671549221537
+      },
+      {
+        "feature": "PhoneService_No",
+        "hazard_ratio": 1.0041340880422367,
+        "lower_95": 0.7635635898435333,
+        "upper_95": 1.3204994059172315,
+        "p_value": 0.9764472691234698
       },
       {
         "feature": "PhoneService_Yes",
-        "hazard_ratio": 1.1172795266224214,
-        "lower_95": 0.9191108312279033,
-        "upper_95": 1.3581752038999628,
-        "p_value": 0.26560815817721867
+        "hazard_ratio": 0.995882932278201,
+        "lower_95": 0.7572892464161243,
+        "upper_95": 1.309648617746318,
+        "p_value": 0.9764472691234698
+      },
+      {
+        "feature": "MultipleLines_No",
+        "hazard_ratio": 1.1816628403194704,
+        "lower_95": 1.0222263386944184,
+        "upper_95": 1.3659666312015197,
+        "p_value": 0.02399365877993428
       },
       {
         "feature": "MultipleLines_No phone service",
-        "hazard_ratio": 0.8950311682726686,
-        "lower_95": 0.7362820327808425,
-        "upper_95": 1.0880080682587878,
-        "p_value": 0.26560815817721817
+        "hazard_ratio": 1.0041340880422367,
+        "lower_95": 0.7635635898435333,
+        "upper_95": 1.3204994059172315,
+        "p_value": 0.9764472691234698
       },
       {
         "feature": "MultipleLines_Yes",
-        "hazard_ratio": 0.8588831462276959,
-        "lower_95": 0.7888621428275236,
-        "upper_95": 0.9351193558736557,
-        "p_value": 0.0004549024184804776
+        "hazard_ratio": 0.842066165365643,
+        "lower_95": 0.7275360373594645,
+        "upper_95": 0.9746258473011629,
+        "p_value": 0.02119275062325277
+      },
+      {
+        "feature": "InternetService_DSL",
+        "hazard_ratio": 0.8787680982547725,
+        "lower_95": 0.7500485408371705,
+        "upper_95": 1.0295778585854953,
+        "p_value": 0.10976469427326574
       },
       {
         "feature": "InternetService_Fiber optic",
-        "hazard_ratio": 1.6039461404397761,
-        "lower_95": 1.4459721970663622,
-        "upper_95": 1.77917889891045,
-        "p_value": 4.2191293091457177e-19
+        "hazard_ratio": 1.174807032250406,
+        "lower_95": 1.0044077764847803,
+        "upper_95": 1.374114772244518,
+        "p_value": 0.0439075672988997
       },
       {
         "feature": "InternetService_No",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.009251106056912714
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239407,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697807
+      },
+      {
+        "feature": "OnlineSecurity_No",
+        "hazard_ratio": 1.3463024687350555,
+        "lower_95": 1.155750065432928,
+        "upper_95": 1.568271888129339,
+        "p_value": 0.0001340223388843156
       },
       {
         "feature": "OnlineSecurity_No internet service",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.00925110605691275
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239407,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697807
       },
       {
         "feature": "OnlineSecurity_Yes",
-        "hazard_ratio": 0.6536189527489148,
-        "lower_95": 0.5922463999560279,
-        "upper_95": 0.7213513419825051,
-        "p_value": 2.8499632220360376e-17
+        "hazard_ratio": 0.7321746998124388,
+        "lower_95": 0.6241052772379235,
+        "upper_95": 0.8589573115259347,
+        "p_value": 0.00013031153812088916
+      },
+      {
+        "feature": "OnlineBackup_No",
+        "hazard_ratio": 1.3477650259606846,
+        "lower_95": 1.1625201613418017,
+        "upper_95": 1.5625282258384248,
+        "p_value": 7.61666307564673e-05
       },
       {
         "feature": "OnlineBackup_No internet service",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.00925110605691275
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239407,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697808
       },
       {
         "feature": "OnlineBackup_Yes",
-        "hazard_ratio": 0.731418933904732,
-        "lower_95": 0.6699731017878297,
-        "upper_95": 0.7985002016450397,
-        "p_value": 2.82777978729998e-12
+        "hazard_ratio": 0.7591411897224818,
+        "lower_95": 0.6530949944451867,
+        "upper_95": 0.8824066189985669,
+        "p_value": 0.0003312488257286306
+      },
+      {
+        "feature": "DeviceProtection_No",
+        "hazard_ratio": 1.1895506043604813,
+        "lower_95": 1.0253308766102371,
+        "upper_95": 1.380072201680402,
+        "p_value": 0.022021709429218717
       },
       {
         "feature": "DeviceProtection_No internet service",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.00925110605691275
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239407,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697806
       },
       {
         "feature": "DeviceProtection_Yes",
-        "hazard_ratio": 0.8328237104153093,
-        "lower_95": 0.7623500497257918,
-        "upper_95": 0.9098121432265938,
-        "p_value": 5.0097550795283066e-05
+        "hazard_ratio": 0.8664611095081118,
+        "lower_95": 0.7446656010998779,
+        "upper_95": 1.0081771645973123,
+        "p_value": 0.06365434186105724
+      },
+      {
+        "feature": "TechSupport_No",
+        "hazard_ratio": 1.2534919635440587,
+        "lower_95": 1.0763441522681838,
+        "upper_95": 1.45979527027527,
+        "p_value": 0.0036566555508799553
       },
       {
         "feature": "TechSupport_No internet service",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.00925110605691275
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239407,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697808
       },
       {
         "feature": "TechSupport_Yes",
-        "hazard_ratio": 0.7149224455216359,
-        "lower_95": 0.647697185720501,
-        "upper_95": 0.7891250948420765,
-        "p_value": 2.729452810039669e-11
+        "hazard_ratio": 0.8025950696859292,
+        "lower_95": 0.6848197069014027,
+        "upper_95": 0.940625451330513,
+        "p_value": 0.006608727607199138
+      },
+      {
+        "feature": "StreamingTV_No",
+        "hazard_ratio": 1.06510772319336,
+        "lower_95": 0.9178860963718215,
+        "upper_95": 1.235942527608124,
+        "p_value": 0.4059404127534274
       },
       {
         "feature": "StreamingTV_No internet service",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.009251106056912714
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239406,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697808
       },
       {
         "feature": "StreamingTV_Yes",
-        "hazard_ratio": 1.0360380193445209,
-        "lower_95": 0.9490264183337246,
-        "upper_95": 1.1310272894319642,
-        "p_value": 0.4289322230956021
+        "hazard_ratio": 0.9801129912483411,
+        "lower_95": 0.8432565573727272,
+        "upper_95": 1.1391805580578094,
+        "p_value": 0.7934921443351591
+      },
+      {
+        "feature": "StreamingMovies_No",
+        "hazard_ratio": 1.088610928011235,
+        "lower_95": 0.9381547473548728,
+        "upper_95": 1.2631964565833065,
+        "p_value": 0.2632474860574696
       },
       {
         "feature": "StreamingMovies_No internet service",
-        "hazard_ratio": 0.7991731059785853,
-        "lower_95": 0.675029310562743,
-        "upper_95": 0.9461480313899568,
-        "p_value": 0.00925110605691275
+        "hazard_ratio": 0.9391131855846809,
+        "lower_95": 0.7510062118239407,
+        "upper_95": 1.1743359261930582,
+        "p_value": 0.5817476627697807
       },
       {
         "feature": "StreamingMovies_Yes",
-        "hazard_ratio": 1.0093711149487674,
-        "lower_95": 0.9245348781514561,
-        "upper_95": 1.101992008922366,
-        "p_value": 0.8350440699867305
+        "hazard_ratio": 0.9589810672601832,
+        "lower_95": 0.8252202184843109,
+        "upper_95": 1.11442335847345,
+        "p_value": 0.5847441427162307
+      },
+      {
+        "feature": "Contract_Month-to-month",
+        "hazard_ratio": 2.387037164768923,
+        "lower_95": 2.0500417864349836,
+        "upper_95": 2.7794294066057885,
+        "p_value": 3.867078496976897e-29
       },
       {
         "feature": "Contract_One year",
-        "hazard_ratio": 0.513557277941082,
-        "lower_95": 0.45810158774165965,
-        "upper_95": 0.5757261812307602,
-        "p_value": 2.9626671734951913e-30
+        "hazard_ratio": 0.6513124850337635,
+        "lower_95": 0.5488471213547027,
+        "upper_95": 0.7729073118098839,
+        "p_value": 9.128641449443028e-07
       },
       {
         "feature": "Contract_Two year",
-        "hazard_ratio": 0.34755724291023726,
-        "lower_95": 0.30495421183393717,
-        "upper_95": 0.3961120470280475,
-        "p_value": 1.6522792319936165e-56
+        "hazard_ratio": 0.45516338886462804,
+        "lower_95": 0.38076227420134073,
+        "upper_95": 0.5441025138251554,
+        "p_value": 5.4562458465934185e-18
+      },
+      {
+        "feature": "PaperlessBilling_No",
+        "hazard_ratio": 0.9326635230944411,
+        "lower_95": 0.8016393507900736,
+        "upper_95": 1.0851029786070554,
+        "p_value": 0.36677360647763224
       },
       {
         "feature": "PaperlessBilling_Yes",
-        "hazard_ratio": 1.201545231175014,
-        "lower_95": 1.1002289338042361,
-        "upper_95": 1.312191397809847,
-        "p_value": 4.403876489396328e-05
+        "hazard_ratio": 1.0721980384545826,
+        "lower_95": 0.9215715187545592,
+        "upper_95": 1.2474437526232058,
+        "p_value": 0.36677360647763224
+      },
+      {
+        "feature": "PaymentMethod_Bank transfer (automatic)",
+        "hazard_ratio": 0.7547738412696813,
+        "lower_95": 0.6463970597082077,
+        "upper_95": 0.8813213842930425,
+        "p_value": 0.00037455561905298915
       },
       {
         "feature": "PaymentMethod_Credit card (automatic)",
-        "hazard_ratio": 0.823683732790052,
-        "lower_95": 0.7343830529764016,
-        "upper_95": 0.9238433388586856,
-        "p_value": 0.0009234313995357008
+        "hazard_ratio": 0.7015731273538311,
+        "lower_95": 0.5978451893327844,
+        "upper_95": 0.8232981745229936,
+        "p_value": 1.4127428785089058e-05
       },
       {
         "feature": "PaymentMethod_Electronic check",
-        "hazard_ratio": 1.4684469795726962,
-        "lower_95": 1.3386742619814185,
-        "upper_95": 1.610800022870766,
-        "p_value": 3.998802287562859e-16
+        "hazard_ratio": 1.3338072092052295,
+        "lower_95": 1.1643887538411208,
+        "upper_95": 1.5278760340642992,
+        "p_value": 3.240015869743884e-05
       },
       {
         "feature": "PaymentMethod_Mailed check",
-        "hazard_ratio": 1.2639800963488128,
-        "lower_95": 1.1274164634844892,
-        "upper_95": 1.4170856428937841,
-        "p_value": 5.924861579140668e-05
+        "hazard_ratio": 1.2752759702773642,
+        "lower_95": 1.090181660248744,
+        "upper_95": 1.4917961470713028,
+        "p_value": 0.002372681390582258
       }
     ],
     "cox_features": [
       "SeniorCitizen",
       "MonthlyCharges",
-      "TotalCharges",
+      "gender_Female",
       "gender_Male",
+      "Partner_No",
       "Partner_Yes",
+      "Dependents_No",
       "Dependents_Yes",
+      "PhoneService_No",
       "PhoneService_Yes",
+      "MultipleLines_No",
       "MultipleLines_No phone service",
       "MultipleLines_Yes",
+      "InternetService_DSL",
       "InternetService_Fiber optic",
       "InternetService_No",
+      "OnlineSecurity_No",
       "OnlineSecurity_No internet service",
       "OnlineSecurity_Yes",
+      "OnlineBackup_No",
       "OnlineBackup_No internet service",
       "OnlineBackup_Yes",
+      "DeviceProtection_No",
       "DeviceProtection_No internet service",
       "DeviceProtection_Yes",
+      "TechSupport_No",
       "TechSupport_No internet service",
       "TechSupport_Yes",
+      "StreamingTV_No",
       "StreamingTV_No internet service",
       "StreamingTV_Yes",
+      "StreamingMovies_No",
       "StreamingMovies_No internet service",
       "StreamingMovies_Yes",
+      "Contract_Month-to-month",
       "Contract_One year",
       "Contract_Two year",
+      "PaperlessBilling_No",
       "PaperlessBilling_Yes",
+      "PaymentMethod_Bank transfer (automatic)",
       "PaymentMethod_Credit card (automatic)",
       "PaymentMethod_Electronic check",
       "PaymentMethod_Mailed check"
@@ -683,11 +828,20 @@
     "treatment": "SIMULATED randomized retention offer",
     "outcome": "simulated churn after offer",
     "summary": {
-      "mean_predicted_retention_uplift": 0.05765005799058729,
-      "true_effect_mean": 0.09726393629124004,
-      "correlation_with_true_effect": 0.23500257525699467,
-      "mae": 0.10557032243875675,
-      "rmse": 0.13821075864751198
+      "mean_predicted_retention_uplift": 0.061653660924187365,
+      "true_effect_mean": 0.07420724271160217,
+      "correlation_with_true_effect": 0.18934371370178704,
+      "mae": 0.10326363320067558,
+      "rmse": 0.1367871499943617
     }
+  },
+  "data_fingerprint_sha256": "8439dc443fa82f29e5cd07992ad503b4c7675c66ff4c987c925f9572d20942e6",
+  "package_versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "xgboost": "3.5.0",
+    "shap": "0.54.1",
+    "lifelines": "0.30.3"
   }
 }
