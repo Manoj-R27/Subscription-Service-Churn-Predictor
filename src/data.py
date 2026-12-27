@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 DATA_URL = "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
 TARGET = "Churn"
@@ -51,3 +52,26 @@ def split_xy(frame: pd.DataFrame):
 def customer_row(values: dict) -> pd.DataFrame:
     """Build one raw customer row and apply the shared feature engineering."""
     return engineer_features(pd.DataFrame([values]))[FEATURE_COLUMNS]
+
+RAW_FEATURES = BASE_CATEGORICAL_COLUMNS + ["tenure", "MonthlyCharges", "TotalCharges"]
+
+
+def prepare_scoring_batch(frame: pd.DataFrame, max_rows=10000) -> pd.DataFrame:
+    """Validate an unlabeled customer batch; identifiers and outcomes aren't features."""
+    if not 0 < len(frame) <= max_rows:
+        raise ValueError(f"Upload must contain 1–{max_rows:,} rows")
+    missing = sorted(set(RAW_FEATURES) - set(frame.columns))
+    if missing:
+        raise ValueError("Missing columns: " + ", ".join(missing))
+    data = frame[RAW_FEATURES].copy()
+    if data.isna().any().any():
+        raise ValueError("Missing values must be resolved before scoring")
+    for field in ["tenure", "MonthlyCharges", "TotalCharges", "SeniorCitizen"]:
+        data[field] = pd.to_numeric(data[field], errors="raise")
+        if not np.isfinite(data[field]).all() or (data[field] < 0).any():
+            raise ValueError(f"Invalid {field}: expected finite nonnegative values")
+    if (data.tenure > 100).any() or (data.tenure % 1 != 0).any():
+        raise ValueError("Tenure must be an integer from 0 to 100 months")
+    if not data.SeniorCitizen.isin([0, 1]).all():
+        raise ValueError("SeniorCitizen must be 0 or 1")
+    return engineer_features(data)[FEATURE_COLUMNS]
